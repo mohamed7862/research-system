@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم الدكتور - متابعة الأبحاث</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body { background-color: #f4f6f9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .table-container { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .login-card { max-width: 400px; margin: 100px auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .nav-header { background: white; border-bottom: 1px solid #e5e7eb; padding: 14px 30px; }
+        .search-input { max-width: 280px; border-radius: 8px; border: 1px solid #cbd5e1; padding: 8px 15px; }
+        .year-select { max-width: 150px; border-radius: 8px; border: 1px solid #cbd5e1; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div id="doctorLoginCard" class="login-card text-center">
+        <h3 class="text-primary mb-3 fw-bold">👨‍🏫 دخول لوحة الدكتور</h3>
+        <p class="text-muted small">يرجى تسجيل الدخول بحساب الدكتور المعتمد</p>
+        <input type="email" id="docEmail" class="form-control mb-2" placeholder="إيميل الدكتور">
+        <input type="password" id="docPass" class="form-control mb-3" placeholder="كلمة السر">
+        <button onclick="loginDoctor()" class="btn btn-primary w-100 mb-2 fw-bold">تسجيل الدخول 🔑</button>
+        <a href="index.html" class="btn btn-link text-decoration-none small">الرجوع للرئيسية</a>
+    </div>
+
+    <div id="dashboardContent" style="display: none;">
+        
+        <div class="nav-header d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <span class="fs-5 fw-bold text-dark">🎓 نظام الأبحاث - لوحة الدكتور</span>
+            </div>
+            <div>
+                <button onclick="logoutDoctor()" class="btn btn-outline-danger btn-sm fw-bold">تسجيل خروج 🚪</button>
+            </div>
+        </div>
+
+        <div class="container-fluid px-4">
+            <div class="table-container">
+                <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                    <h4 class="text-primary m-0 fw-bold">📋 قائمة الأبحاث المسجلة</h4>
+                    
+                    <div class="d-flex align-items-center gap-2 flex-grow-1 justify-content-center flex-wrap">
+                        <input type="text" id="searchInput" onkeyup="filterTable()" class="form-control search-input" placeholder="🔍 ابحث بالاسم، ID، النقطة...">
+                        
+                        <select id="yearFilter" onchange="filterTable()" class="form-select year-select">
+                            <option value="all">كل الأعوام 📅</option>
+                            <option value="2026">سنة 2026</option>
+                            <option value="2027">سنة 2027</option>
+                            <option value="2028">سنة 2028</option>
+                        </select>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <a href="index.html" class="btn btn-primary fw-bold">➕ إضافة استمارة جديدة</a>
+                        <button onclick="exportToExcel()" class="btn btn-success fw-bold">📊 تصدير البيانات إلى Excel 📥</button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover align-middle border">
+                        <thead class="table-dark text-center">
+                            <tr>
+                                <th>السنة</th>
+                                <th>ID</th>
+                                <th>الاسم</th>
+                                <th>الوظيفة</th>
+                                <th>المرحلة</th>
+                                <th>موضوع البحث</th>
+                                <th>عنوان الرسالة</th>
+                                <th>المبلغ المصروف</th>
+                                <th>اسم المقالة والمجلة</th>
+                                <th>نوع النشر</th>
+                                <th>IF / Q</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody" class="text-center">
+                            <tr><td colspan="11" class="text-muted">جاري تحميل بيانات الأبحاث سحابياً... ⏳</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+  apiKey: "AIzaSyA3_4Ac7FPmJEEscqw1rQbhRbMOuxx8V7A",
+  authDomain: "researches-system.firebaseapp.com",
+  projectId: "researches-system",
+  storageBucket: "researches-system.firebasestorage.app",
+  messagingSenderId: "854912570412",
+  appId: "1:854912570412:web:078faa30cc10818021ad89",
+  measurementId: "G-WXFNNKL8C1"
+};
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        const DOCTOR_EMAIL = "doctor@gmail.com"; 
+
+        auth.onAuthStateChanged(user => {
+            if (user && user.email.toLowerCase() === DOCTOR_EMAIL.toLowerCase()) {
+                document.getElementById('doctorLoginCard').style.display = 'none';
+                document.getElementById('dashboardContent').style.display = 'block';
+                loadData();
+            } else {
+                document.getElementById('doctorLoginCard').style.display = 'block';
+                document.getElementById('dashboardContent').style.display = 'none';
+                if(user) Swal.fire('تنبيه', 'عذراً، هذا الحساب غير مصرح له بدخول لوحة الدكتور!', 'warning');
+            }
+        });
+
+        function loginDoctor() {
+            const email = document.getElementById('docEmail').value;
+            const pass = document.getElementById('docPass').value;
+            if(!email || !pass) return Swal.fire('تنبيه', 'من فضلك أدخل الإيميل والباسورد!', 'warning');
+
+            auth.signInWithEmailAndPassword(email, pass).catch(err => Swal.fire('خطأ', err.message, 'error'));
+        }
+
+        function logoutDoctor() {
+            auth.signOut();
+        }
+
+        let loadedData = [];
+
+        function loadData() {
+            db.collection("researches").onSnapshot(snapshot => {
+                loadedData = [];
+                if(snapshot.empty) {
+                    renderRows([]);
+                    return;
+                }
+
+                snapshot.forEach(doc => {
+                    loadedData.push(doc.data());
+                });
+
+                filterTable();
+            });
+        }
+
+        function renderRows(dataArray) {
+            const tableBody = document.getElementById('tableBody');
+            tableBody.innerHTML = '';
+
+            if(dataArray.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="11" class="text-muted">لا توجد بيانات مطابقة للفحص.</td></tr>';
+                return;
+            }
+
+            dataArray.forEach(data => {
+                tableBody.innerHTML += `
+                    <tr>
+                        <td><span class="badge bg-secondary">${data.academicYear || '2026'}</span></td>
+                        <td><strong>${data.assistantId || '-'}</strong></td>
+                        <td>${data.fullname || '-'}</td>
+                        <td><span class="badge bg-info text-dark">${data.jobTitle || '-'}</span></td>
+                        <td><span class="badge bg-warning text-dark">${data.degree || '-'}</span></td>
+                        <td>${data.researchTopic || '-'}</td>
+                        <td>${data.researchTitle || '-'}</td>
+                        <td>${data.financialAmount ? data.financialAmount + ' ج.م' : 'لم يصرف'}</td>
+                        <td>
+                            <div><strong>${data.articleName || 'بدون مقالة'}</strong></div>
+                            <small class="text-muted">${data.journalName || ''}</small>
+                        </td>
+                        <td><span class="badge ${data.publishType === 'دولي' ? 'bg-success' : 'bg-secondary'}">${data.publishType || 'محلي'}</span></td>
+                        <td>${data.publishType === 'دولي' ? (data.impactFactor || '-') + ' / ' + (data.quartile || '-') : '-'}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        // 🎯 الفلترة المركبة: بالبحث النصي + بالسنة الأكاديمية
+        function filterTable() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const selectedYear = document.getElementById('yearFilter').value;
+
+            const filtered = loadedData.filter(item => {
+                const itemYear = item.academicYear || '2026';
+                const matchesYear = (selectedYear === 'all') || (itemYear === selectedYear);
+
+                const matchesQuery = !query || (
+                    (item.fullname && item.fullname.toLowerCase().includes(query)) ||
+                    (item.assistantId && item.assistantId.toString().toLowerCase().includes(query)) ||
+                    (item.researchTopic && item.researchTopic.toLowerCase().includes(query)) ||
+                    (item.researchTitle && item.researchTitle.toLowerCase().includes(query))
+                );
+
+                return matchesYear && matchesQuery;
+            });
+
+            renderRows(filtered);
+        }
+
+        function exportToExcel() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const selectedYear = document.getElementById('yearFilter').value;
+
+            const exportArray = loadedData.filter(item => {
+                const itemYear = item.academicYear || '2026';
+                const matchesYear = (selectedYear === 'all') || (itemYear === selectedYear);
+                const matchesQuery = !query || (
+                    (item.fullname && item.fullname.toLowerCase().includes(query)) ||
+                    (item.assistantId && item.assistantId.toString().toLowerCase().includes(query))
+                );
+                return matchesYear && matchesQuery;
+            });
+
+            if (exportArray.length === 0) return Swal.fire('تنبيه', 'لا توجد بيانات لتصديرها!', 'info');
+
+            const excelData = exportArray.map(item => ({
+                "السنة الأكاديمية": item.academicYear || "2026",
+                "ID المعيد": item.assistantId,
+                "الاسم بالكامل": item.fullname,
+                "الصفة الوظيفية": item.jobTitle,
+                "تاريخ التعيين": item.hireDate,
+                "مسجل دراسات عليا": item.isPostGrad ? "نعم" : "لا",
+                "المرحلة البحثية": item.degree,
+                "موضوع النقطة": item.researchTopic,
+                "عنوان الرسالة": item.researchTitle,
+                "تاريخ التسجيل": item.registrationDate,
+                "تاريخ البدء": item.startDate,
+                "تاريخ الانتهاء المتوقع": item.endDate,
+                "المبلغ المصروف (جنيه)": item.financialAmount,
+                "تاريخ الصرف": item.financialDate,
+                "اسم المقالة": item.articleName,
+                "اسم المجلة": item.journalName,
+                "نوع النشر": item.publishType,
+                "Impact Factor": item.impactFactor,
+                "Quartile": item.quartile,
+                "إيميل الحساب": item.userEmail
+            }));
+
+            const ws = XLSX.utils.json_to_sheet(excelData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, `أبحاث_${selectedYear}`);
+            XLSX.writeFile(wb, `تقرير_الأبحاث_${selectedYear}.xlsx`);
+        }
+    </script>
+</body>
+</html>
