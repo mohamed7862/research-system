@@ -199,7 +199,7 @@
         const db = mainApp.firestore();
         const auth = mainApp.auth();
 
-        const DOCTOR_EMAIL = "doctor@gmail.com"; 
+        const DOCTOR_EMAIL = "dr.mohamed.hussein@sha.edu.eg"; 
 
         auth.onAuthStateChanged(user => {
             if (user && user.email.toLowerCase() === DOCTOR_EMAIL.toLowerCase()) {
@@ -327,7 +327,7 @@
                             <small class="text-muted">${data.journalName || ''}</small>
                         </td>
                         <td><span class="badge ${data.publishType === 'دولي' ? 'bg-success' : 'bg-secondary'}">${data.publishType || 'محلي'}</span></td>
-                        <td>${data.publishType === 'دولي' ? (data.impactFactor || '-') + ' / ' + (data.quartile || '-') : '-'}</td>
+                        <td>${data.publishType === 'دولي' ? `<span dir="ltr">${data.impactFactor || '-'} / ${data.quartile || '-'}</span>` : '-'}</td>
                         <td>
                             <div class="mb-1">
                                 <span class="badge ${data.status === 'مرفوض ❌' ? 'bg-danger' : 'bg-success'}">
