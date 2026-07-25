@@ -10,54 +10,55 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <!-- html2pdf.js لطباعة وتنزيل الاستمارة PDF -->
+    <!-- html2pdf.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <style>
         body { background-color: #f1f5f9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #334155; }
-        
-        /* شاشة تسجيل الدخول */
         .auth-wrapper { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; }
         .auth-card { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.15); width: 100%; max-width: 460px; }
-        
-        /* الهيدر العلوي */
         .nav-header { background: white; border-bottom: 1px solid #e2e8f0; padding: 16px 32px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
         .form-container { max-width: 960px; margin: 30px auto; }
-        
-        /* كارت البروفايل العلوي للمعيد */
         .profile-card { background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); color: white; border-radius: 16px; padding: 24px 30px; box-shadow: 0 10px 25px rgba(30, 58, 138, 0.15); margin-bottom: 25px; }
         .profile-avatar { width: 65px; height: 65px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; border: 2px solid rgba(255,255,255,0.4); }
-        
-        /* شريط الاستمارات المتعددة (Tabs) */
-        .forms-tabs-container { background: white; border-radius: 14px; border: 1px solid #e2e8f0; padding: 15px; margin-bottom: 22px; }
-        .form-tab-btn { border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 10px; padding: 10px 18px; font-weight: bold; font-size: 0.9rem; color: #475569; transition: 0.2s; cursor: pointer; }
-        .form-tab-btn.active { background: #1d4ed8; color: white; border-color: #1d4ed8; box-shadow: 0 4px 10px rgba(29, 78, 216, 0.2); }
-        .form-tab-btn.add-btn { background: #10b981; color: white; border-color: #10b981; }
-
-        /* كروت الاستمارة */
-        .custom-card { background: white; border-radius: 14px; border: 1px solid #e2e8f0; padding: 25px; margin-bottom: 22px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); transition: 0.2s; }
-        .custom-card:hover { box-shadow: 0 8px 20px rgba(0,0,0,0.04); border-color: #cbd5e1; }
+        .custom-card { background: white; border-radius: 14px; border: 1px solid #e2e8f0; padding: 25px; margin-bottom: 22px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
         .card-title-custom { color: #1e3a8a; font-weight: 700; font-size: 1.05rem; margin-bottom: 20px; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; display: flex; align-items: center; gap: 10px; }
-        
-        /* المدخلات والأزرار */
         .form-control, .form-select { border-radius: 8px; border: 1px solid #cbd5e1; padding: 10px 14px; font-size: 0.95rem; }
-        .form-control:focus, .form-select:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15); }
-        .btn-submit { background: #059669; color: white; font-weight: bold; padding: 14px 40px; border-radius: 12px; border: none; font-size: 1.05rem; transition: 0.3s; box-shadow: 0 4px 14px rgba(5, 150, 105, 0.25); }
-        .btn-submit:hover { background: #047857; transform: translateY(-2px); box-shadow: 0 6px 18px rgba(5, 150, 105, 0.35); }
-        
+        .paper-item { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 20px; margin-bottom: 15px; position: relative; }
+        .btn-submit { background: #059669; color: white; font-weight: bold; padding: 14px 40px; border-radius: 12px; border: none; font-size: 1.05rem; }
         .auth-tabs { background: #f1f5f9; border-radius: 10px; padding: 5px; margin-bottom: 22px; }
-        .auth-tab-btn { border: none; background: transparent; width: 50%; padding: 10px 0; font-weight: bold; font-size: 0.95rem; border-radius: 8px; color: #64748b; transition: 0.2s; }
+        .auth-tab-btn { border: none; background: transparent; width: 50%; padding: 10px 0; font-weight: bold; font-size: 0.95rem; border-radius: 8px; color: #64748b; }
         .auth-tab-btn.active { background: white; color: #1d4ed8; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+@media print {
+    /* منع تقطيع الكروت أو أجزاء الأبحاث في منتصف الصفحة */
+    .custom-card, .paper-item {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    /* إخفاء الأزرار والهيدر من الطباعة */
+    .btn, button, .nav-header, #statusAlert {
+        display: none !important;
+    }
+
+    /* تحسين حدود الكروت للطباعة */
+    .custom-card {
+        border: 1px solid #ddd !important;
+        box-shadow: none !important;
+        margin-bottom: 15px !important;
+    }
+}
     </style>
 </head>
 <body>
 
-    <!-- 🔑 شاشة الدخول / إنشاء حساب -->
+    <!-- 🔑 شاشة الدخول -->
     <div id="loginSection" class="auth-wrapper">
         <div class="auth-card">
             <div class="text-center mb-4">
                 <h3 class="fw-bold text-primary"><i class="fa-solid fa-graduation-cap ms-2"></i>نظام تسجيل الأبحاث</h3>
-                <p class="text-muted small m-0">المنصة الرسمية لتسجيل بيانات المعيدين والمدرسين المساعدين</p>
+                <p class="text-muted small m-0">منصة تسجيل بيانات المعيدين والمدرسين المساعدين</p>
             </div>
 
             <div class="d-flex auth-tabs">
@@ -79,230 +80,168 @@
 
                 <div class="mb-3">
                     <label class="form-label small fw-bold">البريد الإلكتروني الجامعي <span class="text-danger">*</span></label>
-                    <input type="email" id="email" class="form-control" placeholder="name@domain.com" required>
+                    <input type="email" id="email" class="form-control" placeholder="name@domain.com">
                 </div>
                 <div class="mb-2">
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                        <label class="form-label small fw-bold m-0">كلمة السر <span class="text-danger">*</span></label>
-                        <button type="button" onclick="handleForgotPassword()" class="btn btn-link text-decoration-none p-0 small fw-semibold text-primary">نسيت كلمة السر؟</button>
-                    </div>
-                    <input type="password" id="password" class="form-control" placeholder="••••••••" required>
+                    <input type="password" id="password" class="form-control" placeholder="••••••••">
                 </div>
 
                 <button type="button" id="submitAuthBtn" onclick="handleLogin()" class="btn btn-primary w-100 text-white mt-3 mb-2 fw-bold py-2 shadow-sm">تسجيل الدخول 🔑</button>
             </form>
-
-            <hr class="my-4">
-            <div class="text-center">
-                <a href="dashboard.html" class="text-decoration-none small text-secondary fw-semibold"><i class="fa-solid fa-user-shield me-1"></i> دخول لوحة تحكم الدكتور المستشار</a>
+            <div class="text-center mt-3">
+                <a href="dashboard.html" class="text-decoration-none small text-secondary fw-semibold"><i class="fa-solid fa-user-shield me-1"></i> لوحة تحكم الدكتور</a>
             </div>
         </div>
     </div>
 
-    <!-- 🎓 لوحة المعيد (User Dashboard) -->
+    <!-- 🎓 لوحة المعيد -->
     <div id="formSection" style="display: none;">
         <div class="nav-header d-flex justify-content-between align-items-center">
             <div class="d-flex align-items-center gap-2">
                 <i class="fa-solid fa-graduation-cap text-primary fs-3"></i>
-                <span class="fs-5 fw-bold text-dark">بوابة الباحث العلمي - لوحة التحكم</span>
+                <span class="fs-5 fw-bold text-dark">استمارة متابعة الأبحاث العلمية</span>
             </div>
-            <div>
-                <button onclick="handleLogout()" class="btn btn-outline-danger btn-sm fw-bold"><i class="fa-solid fa-right-from-bracket me-1"></i> تسجيل خروج</button>
-            </div>
+            <button onclick="handleLogout()" class="btn btn-outline-danger btn-sm fw-bold"><i class="fa-solid fa-right-from-bracket me-1"></i> خروج</button>
         </div>
 
         <div class="container pb-5">
             <div class="form-container">
 
-                <!-- كارت البروفايل المبسط -->
                 <div class="profile-card d-flex align-items-center gap-3">
-                    <div class="profile-avatar">
-                        <i class="fa-solid fa-user-graduate"></i>
-                    </div>
+                    <div class="profile-avatar"><i class="fa-solid fa-user-graduate"></i></div>
                     <div>
                         <h4 id="dispName" class="fw-bold m-0 mb-1">محمد وليد</h4>
                         <p class="m-0 text-white-50 small">الرقم التعريفي الأكاديمي: <span id="dispId" class="fw-bold text-white">4221</span></p>
                     </div>
                 </div>
 
-                <!-- شريط الاستمارات المسجلة (Tabs) -->
-                <div class="forms-tabs-container">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="fw-bold text-primary small"><i class="fa-solid fa-folder-tree me-1"></i> الاستمارات والأبحاث المسجلة بحسابك:</span>
-                        <button type="button" onclick="prepareNewForm()" class="form-tab-btn add-btn">
-                            <i class="fa-solid fa-plus me-1"></i> إضافة استمارة جديدة
-                        </button>
-                    </div>
-                    <div id="formsTabsList" class="d-flex flex-wrap gap-2 pt-2 border-top">
-                        <!-- بتنزل هنا أزرار الاستمارات أوتوماتيكياً -->
-                    </div>
+                <div id="statusAlert" class="alert text-center fw-bold mb-4 shadow-sm d-none">
+                    حالة الاستمارة: <span id="statusBadge">--</span>
                 </div>
 
-                <!-- شريط حالة الاعتماد -->
-                <div id="statusAlert" class="alert text-center fw-bold mb-4 shadow-sm d-none" role="alert">
-                    حالة الاستمارة الحالية: <span id="statusBadge">جاري التحقق...</span>
-                </div>
+                <!-- الهيكل المراد طباعته في الـ PDF -->
+                <div id="pdfPrintContainer">
+                    <form id="researchForm">
 
-                <form id="researchForm">
-
-                    <!-- البيانات الوظيفية -->
-                    <div class="custom-card">
-                        <div class="card-title-custom"><i class="fa-solid fa-user-gear text-primary"></i>البيانات الشخصية والوظيفية</div>
-                        <div class="row g-3">
-                            <input type="hidden" id="fullname">
-                            <input type="hidden" id="assistantId">
-
-                            <div class="col-md-4">
-                                <label class="form-label small fw-bold">الصفة الوظيفية <span class="text-danger">*</span></label>
-                                <select id="jobTitle" class="form-select" required>
-                                    <option value="معيد">معيد</option>
-                                    <option value="مدرس مساعد">مدرس مساعد</option>
-                                </select>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label small fw-bold">السنة الأكاديمية <span class="text-danger">*</span></label>
-                                <select id="academicYear" class="form-select" required>
-                                    <option value="2026" selected>2026</option>
-                                    <option value="2027">2027</option>
-                                    <option value="2028">2028</option>
-                                </select>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label small fw-bold">تاريخ التعيين <span class="text-danger">*</span></label>
-                                <input type="date" id="hireDate" class="form-control" required>
-                            </div>
-                            <div class="col-12 mt-3">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" id="isPostGrad">
-                                    <label class="form-check-label small fw-bold ms-2" for="isPostGrad">مسجل رسمياً في مرحلة الدراسات العليا بالكلية</label>
+                        <!-- البيانات الشخصية -->
+                        <div class="custom-card">
+                            <div class="card-title-custom"><i class="fa-solid fa-user-gear text-primary"></i>البيانات الشخصية والوظيفية</div>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-bold">الصفة الوظيفية</label>
+                                    <select id="jobTitle" class="form-select">
+                                        <option value="معيد">معيد</option>
+                                        <option value="مدرس مساعد">مدرس مساعد</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-bold">السنة الأكاديمية</label>
+                                    <select id="academicYear" class="form-select">
+                                        <option value="2026" selected>2026</option>
+                                        <option value="2027">2027</option>
+                                        <option value="2028">2028</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-bold">تاريخ التعيين</label>
+                                    <input type="date" id="hireDate" class="form-control">
+                                </div>
+                                <div class="col-12 mt-3">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="isPostGrad">
+                                        <label class="form-check-label small fw-bold ms-2" for="isPostGrad">مسجل رسمياً في مرحلة الدراسات العليا بالكلية</label>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
 
-                    <!-- المرحلة البحثية -->
-                    <div class="custom-card">
-                        <div class="card-title-custom"><i class="fa-solid fa-graduation-cap text-primary"></i>المرحلة البحثية الحالية</div>
-                        <div class="d-flex align-items-center gap-4">
-                            <span class="small fw-bold">حدد مرحلة التسجيل الحالية:</span>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="degree" id="masters" value="مرحلة الماجستير" checked onchange="updateDegreeLabels()">
-                                <label class="form-check-label small fw-bold" for="masters">🎓 مرحلة الماجستير</label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="degree" id="phd" value="مرحلة الدكتوراه" onchange="updateDegreeLabels()">
-                                <label class="form-check-label small fw-bold" for="phd">🔬 مرحلة الدكتوراه</label>
+                        <!-- المرحلة البحثية -->
+                        <div class="custom-card">
+                            <div class="card-title-custom"><i class="fa-solid fa-graduation-cap text-primary"></i>المرحلة البحثية الحالية</div>
+                            <div class="d-flex align-items-center gap-4">
+                                <span class="small fw-bold">المرحلة الحالية:</span>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="degree" id="masters" value="مرحلة الماجستير" checked onchange="updateDegreeLabels()">
+                                    <label class="form-check-label small fw-bold" for="masters">🎓 مرحلة الماجستير</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="degree" id="phd" value="مرحلة الدكتوراه" onchange="updateDegreeLabels()">
+                                    <label class="form-check-label small fw-bold" for="phd">🔬 مرحلة الدكتوراه</label>
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    <!-- المسار الأكاديمي -->
-                    <div class="custom-card">
-                        <div class="card-title-custom"><i class="fa-solid fa-diagram-project text-primary"></i>تفاصيل المسار الأكاديمي والنقطة البحثية</div>
-                        <div class="row g-3 mb-3">
-                            <div class="col-md-6">
-                                <label class="form-label small fw-bold">موضوع النقطة البحثية</label>
-                                <input type="text" id="researchTopic" class="form-control" placeholder="المجال العام للبحث (مثال: الذكاء الاصطناعي)">
+                        <!-- المسار الأكاديمي والتواريخ المرتّبة صلياً -->
+                        <div class="custom-card">
+                            <div class="card-title-custom"><i class="fa-solid fa-diagram-project text-primary"></i>تفاصيل المسار الأكاديمي والنقطة البحثية</div>
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold">موضوع النقطة البحثية</label>
+                                    <input type="text" id="researchTopic" class="form-control" placeholder="المجال العام للبحث">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold">عنوان النقطة البحثية</label>
+                                    <input type="text" id="researchTitle" class="form-control" placeholder="عنوان الرسالة العلمي">
+                                </div>
                             </div>
-                            <div class="col-md-6">
-                                <label class="form-label small fw-bold">عنوان النقطة البحثية</label>
-                                <input type="text" id="researchTitle" class="form-control" placeholder="العنوان المعتمد للرسالة العلمية">
+                            
+                            <!-- 📍 الترتيب المظبوط المطلوب: بدء الماجستير -> النقطة -> انتهاء الماجستير 📍 -->
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-bold" id="lblStartDate">1. تاريخ بدء الماجستير</label>
+                                    <input type="date" id="startDate" class="form-control">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-bold">2. تاريخ تسجيل النقطة البحثية</label>
+                                    <input type="date" id="registrationDate" class="form-control">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-bold" id="lblEndDate">3. تاريخ انتهاء الماجستير المتوقع</label>
+                                    <input type="date" id="endDate" class="form-control">
+                                </div>
                             </div>
                         </div>
-                        <div class="row g-3">
-                            <div class="col-md-4">
-                                <label class="form-label small fw-bold">تاريخ تسجيل النقطة</label>
-                                <input type="date" id="registrationDate" class="form-control">
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label small fw-bold" id="lblStartDate">تاريخ بدء الماجستير</label>
-                                <input type="date" id="startDate" class="form-control">
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label small fw-bold" id="lblEndDate">تاريخ انتهاء الماجستير</label>
-                                <input type="date" id="endDate" class="form-control">
-                            </div>
-                        </div>
-                    </div>
 
-                    <!-- المساهمات المالية -->
-                    <div class="custom-card">
-                        <div class="card-title-custom"><i class="fa-solid fa-coins text-primary"></i>المساهمات المالية المصروفة</div>
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label class="form-label small fw-bold" id="lblFinancialAmount">ما تم صرفه لـ الماجستير (جنيه)</label>
-                                <input type="number" id="financialAmount" class="form-control" placeholder="0.00" min="0">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label small fw-bold" id="lblFinancialDate">تاريخ صرف مساهمة الماجستير</label>
-                                <input type="date" id="financialDate" class="form-control">
+                        <!-- المساهمات المالية -->
+                        <div class="custom-card">
+                            <div class="card-title-custom"><i class="fa-solid fa-coins text-primary"></i>المساهمات المالية المصروفة</div>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold" id="lblFinancialAmount">ما تم صرفه (جنيه)</label>
+                                    <input type="number" id="financialAmount" class="form-control" placeholder="0.00">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold" id="lblFinancialDate">تاريخ الصرف</label>
+                                    <input type="date" id="financialDate" class="form-control">
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    <!-- النشر العلمي -->
-                    <div class="custom-card">
-                        <div class="card-title-custom"><i class="fa-solid fa-newspaper text-primary"></i>بيانات المقالة والنشر العلمي</div>
-                        <div class="row g-3 mb-3">
-                            <div class="col-md-6">
-                                <label class="form-label small fw-bold">اسم المقالة البحثية</label>
-                                <input type="text" id="articleName" class="form-control" placeholder="أدخل اسم المقالة أو الورقة البحثية">
+                        <!-- 📍 قسم الأبحاث العلمية المضافة المفتوح لأكثر من بحث 📍 -->
+                        <div class="custom-card">
+                            <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                                <div class="card-title-custom m-0 border-0 p-0"><i class="fa-solid fa-newspaper text-primary"></i>الأبحاث والأوراق العلمية المسجلة</div>
+                                <button type="button" onclick="addPaperUI()" class="btn btn-sm btn-success fw-bold"><i class="fa-solid fa-plus me-1"></i> إدخال بحث جديد</button>
                             </div>
-                            <div class="col-md-6">
-                                <label class="form-label small fw-bold">اسم المجلة العلمية</label>
-                                <input type="text" id="journalName" class="form-control" placeholder="اسم المجلة العلمية الناشرة">
+                            
+                            <div id="papersListContainer">
+                                <!-- الكروت بتنزل هنا ديناميكياً -->
                             </div>
                         </div>
-                        <div class="row g-3 mb-3">
-                            <div class="col-md-4">
-                                <label class="form-label small fw-bold">العدد (Issue / Volume)</label>
-                                <input type="text" id="issueNumber" class="form-control" placeholder="رقم العدد / المجلد">
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label small fw-bold">تاريخ النشر</label>
-                                <input type="date" id="publishDate" class="form-control">
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label small fw-bold">الرقم المرجعي (ISSN)</label>
-                                <input type="text" id="issn" class="form-control" placeholder="XXXX-XXXX">
-                            </div>
-                        </div>
-                        <div class="row g-3">
-                            <div class="col-md-4">
-                                <label class="form-label small fw-bold">نوع النشر</label>
-                                <select id="publishType" class="form-select" onchange="togglePublishType()">
-                                    <option value="محلي" selected>محلي</option>
-                                    <option value="دولي">دولي</option>
-                                </select>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label small fw-bold">معامل التأثير (Impact Factor - IF)</label>
-                                <input type="text" id="impactFactor" class="form-control" placeholder="مثال: 2.45" disabled>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label small fw-bold">التصنيف (Quartile)</label>
-                                <select id="quartile" class="form-select" disabled>
-                                    <option value="">-- اختر التصنيف --</option>
-                                    <option value="Q1">Q1</option>
-                                    <option value="Q2">Q2</option>
-                                    <option value="Q3">Q3</option>
-                                    <option value="Q4">Q4</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
 
-                    <!-- أزرار التحكم -->
-                    <div class="text-center mt-4 d-flex justify-content-center gap-3 flex-wrap">
-                        <button type="submit" id="btnSaveForm" class="btn btn-submit">
-                            <i class="fa-solid fa-floppy-disk me-2"></i>حفظ البيانات وتوفقها
-                        </button>
-                        <button type="button" onclick="downloadPDF()" class="btn btn-outline-primary fw-bold px-4 rounded-3" style="border-width: 2px;">
-                            <i class="fa-solid fa-file-pdf me-2"></i>تحميل الاستمارة PDF
-                        </button>
-                    </div>
+                    </form>
+                </div>
 
-                </form>
+                <!-- الأزرار -->
+                <div class="text-center mt-4 d-flex justify-content-center gap-3 flex-wrap">
+                    <button type="button" onclick="saveFormToFirebase()" class="btn btn-submit">
+                        <i class="fa-solid fa-floppy-disk me-2"></i>حفظ وتحديث الاستمارة بالكامل
+                    </button>
+                    <button type="button" onclick="downloadPDFSafe()" class="btn btn-outline-primary fw-bold px-4 rounded-3" style="border-width: 2px;">
+                        <i class="fa-solid fa-file-pdf me-2"></i>تحميل الاستمارة PDF
+                    </button>
+                </div>
+
             </div>
         </div>
     </div>
@@ -313,388 +252,297 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
     <script>
-        const firebaseConfig = {
-          apiKey: "AIzaSyA3_4Ac7FPmJEEscqw1rQbhRbMOuxx8V7A",
-          authDomain: "researches-system.firebaseapp.com",
-          projectId: "researches-system",
-          storageBucket: "researches-system.firebasestorage.app",
-          messagingSenderId: "854912570412",
-          appId: "1:854912570412:web:078faa30cc10818021ad89",
-          measurementId: "G-WXFNNKL8C1"
-        };
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.firestore();
-        const auth = firebase.auth();
+    const firebaseConfig = {
+      apiKey: "AIzaSyA3_4Ac7FPmJEEscqw1rQbhRbMOuxx8V7A",
+      authDomain: "researches-system.firebaseapp.com",
+      projectId: "researches-system",
+      storageBucket: "researches-system.firebasestorage.app",
+      messagingSenderId: "854912570412",
+      appId: "1:854912570412:web:078faa30cc10818021ad89",
+      measurementId: "G-WXFNNKL8C1"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const auth = firebase.auth();
 
-        let userResearches = [];
-        let activeDocId = null;
+    let currentDocId = null;
 
-        let currentMode = 'login';
-        function switchAuthMode(mode) {
-            currentMode = mode;
-            const regFields = document.getElementById('registerFields');
-            const submitBtn = document.getElementById('submitAuthBtn');
-            const tabLogin = document.getElementById('tabLoginBtn');
-            const tabReg = document.getElementById('tabRegisterBtn');
-
-            if(mode === 'register') {
-                regFields.style.display = 'block';
-                submitBtn.innerText = 'إنشاء حساب جديد 👤';
-                submitBtn.className = 'btn btn-success w-100 text-white mt-3 mb-2 fw-bold py-2 shadow-sm';
-                submitBtn.onclick = handleRegister;
-                tabReg.classList.add('active');
-                tabLogin.classList.remove('active');
-            } else {
-                regFields.style.display = 'none';
-                submitBtn.innerText = 'تسجيل الدخول 🔑';
-                submitBtn.className = 'btn btn-primary w-100 text-white mt-3 mb-2 fw-bold py-2 shadow-sm';
-                submitBtn.onclick = handleLogin;
-                tabLogin.classList.add('active');
-                tabReg.classList.remove('active');
-            }
-        }
-
-        // 📍 دالة متابعة تسجيل الدخول المحدثة لتسريع الفتح 📍
-        auth.onAuthStateChanged(user => {
-            if (user) {
-                if (user.email && user.email.toLowerCase() === "dr.mohamed.hussein@sha.edu.eg") {
-                    window.location.href = "dashboard.html";
-                    return;
-                }
-
-                // إظهار اللوحة فوراً
-                document.getElementById('loginSection').style.display = 'none';
-                document.getElementById('formSection').style.display = 'block';
-
-                let displayNameArr = (user.displayName || "").split(" | ID: ");
-                let savedName = displayNameArr[0] || "محمد وليد";
-                let savedId = displayNameArr[1] || "4221";
-
-                document.getElementById('dispName').innerText = savedName;
-                document.getElementById('dispId').innerText = savedId;
-                document.getElementById('fullname').value = savedName;
-                document.getElementById('assistantId').value = savedId;
-
-                // جلب الاستمارات
-                db.collection("researches")
-                  .where("userId", "==", user.uid)
-                  .onSnapshot(snapshot => {
-                      userResearches = [];
-                      snapshot.forEach(doc => {
-                          let data = doc.data();
-                          data.docId = doc.id;
-                          userResearches.push(data);
-                      });
-
-                      renderFormsTabs();
-
-                      if (userResearches.length > 0) {
-                          if (!activeDocId || !userResearches.find(r => r.docId === activeDocId)) {
-                              selectForm(userResearches[0].docId);
-                          } else {
-                              selectForm(activeDocId);
-                          }
-                      } else {
-                          prepareNewForm();
-                      }
-                  }, error => {
-                      console.error("Firestore Error:", error);
-                      prepareNewForm();
-                  });
-
-            } else {
-                document.getElementById('loginSection').style.display = 'flex';
-                document.getElementById('formSection').style.display = 'none';
-            }
-        });
-
-        function renderFormsTabs() {
-            const list = document.getElementById('formsTabsList');
-            list.innerHTML = '';
-
-            if (userResearches.length === 0) {
-                list.innerHTML = '<span class="text-muted small">لا توجد استمارات سابقة. قم بملء البيانات بالأسفل لإنشاء استمارة 1.</span>';
+    auth.onAuthStateChanged(user => {
+        if (user) {
+            if (user.email && user.email.toLowerCase() === "dr.mohamed.hussein@sha.edu.eg") {
+                window.location.href = "dashboard.html";
                 return;
             }
 
-            userResearches.forEach((item, index) => {
-                const isActive = item.docId === activeDocId;
-                const title = item.degree || `استمارة ${index + 1}`;
-                list.innerHTML += `
-                    <button type="button" onclick="selectForm('${item.docId}')" class="form-tab-btn ${isActive ? 'active' : ''}">
-                        📄 ${title} ${item.status === 'مرفوض ❌' ? '❌' : '✅'}
-                    </button>
-                `;
-            });
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('formSection').style.display = 'block';
+
+            let displayNameArr = (user.displayName || "").split(" | ID: ");
+            document.getElementById('dispName').innerText = displayNameArr[0] || "محمد وليد";
+            document.getElementById('dispId').innerText = displayNameArr[1] || "4221";
+
+            loadUserForm(user.uid);
+        } else {
+            document.getElementById('loginSection').style.display = 'flex';
+            document.getElementById('formSection').style.display = 'none';
         }
+    });
 
-        function selectForm(docId) {
-            activeDocId = docId;
-            renderFormsTabs();
+    function loadUserForm(uid) {
+        db.collection("researches").where("userId", "==", uid).limit(1).get()
+        .then(snapshot => {
+            if (!snapshot.empty) {
+                let doc = snapshot.docs[0];
+                currentDocId = doc.id;
+                let data = doc.data();
 
-            const data = userResearches.find(r => r.docId === docId);
-            if (!data) return;
-
-            if(data.jobTitle) document.getElementById('jobTitle').value = data.jobTitle;
-            if(data.academicYear) document.getElementById('academicYear').value = data.academicYear;
-            if(data.hireDate) document.getElementById('hireDate').value = data.hireDate;
-            if(data.isPostGrad !== undefined) document.getElementById('isPostGrad').checked = data.isPostGrad;
-            
-            if(data.degree) {
+                if(data.jobTitle) document.getElementById('jobTitle').value = data.jobTitle;
+                if(data.academicYear) document.getElementById('academicYear').value = data.academicYear;
+                if(data.hireDate) document.getElementById('hireDate').value = data.hireDate;
+                if(data.isPostGrad !== undefined) document.getElementById('isPostGrad').checked = data.isPostGrad;
+                
                 if(data.degree === 'مرحلة الدكتوراه') document.getElementById('phd').checked = true;
                 else document.getElementById('masters').checked = true;
                 updateDegreeLabels();
-            }
 
-            document.getElementById('researchTopic').value = data.researchTopic || '';
-            document.getElementById('researchTitle').value = data.researchTitle || '';
-            document.getElementById('registrationDate').value = data.registrationDate || '';
-            document.getElementById('startDate').value = data.startDate || '';
-            document.getElementById('endDate').value = data.endDate || '';
+                document.getElementById('researchTopic').value = data.researchTopic || '';
+                document.getElementById('researchTitle').value = data.researchTitle || '';
+                document.getElementById('startDate').value = data.startDate || '';
+                document.getElementById('registrationDate').value = data.registrationDate || '';
+                document.getElementById('endDate').value = data.endDate || '';
 
-            document.getElementById('financialAmount').value = data.financialAmount || '';
-            document.getElementById('financialDate').value = data.financialDate || '';
+                document.getElementById('financialAmount').value = data.financialAmount || '';
+                document.getElementById('financialDate').value = data.financialDate || '';
 
-            document.getElementById('articleName').value = data.articleName || '';
-            document.getElementById('journalName').value = data.journalName || '';
-            document.getElementById('issueNumber').value = data.issueNumber || '';
-            document.getElementById('publishDate').value = data.publishDate || '';
-            document.getElementById('issn').value = data.issn || '';
-            
-            if(data.publishType) {
-                document.getElementById('publishType').value = data.publishType;
-                togglePublishType();
-            }
-            document.getElementById('impactFactor').value = data.impactFactor || '';
-            document.getElementById('quartile').value = data.quartile || '';
-
-            const statusAlert = document.getElementById('statusAlert');
-            const statusBadge = document.getElementById('statusBadge');
-            statusAlert.classList.remove('d-none');
-
-            if (data.status === 'مرفوض ❌') {
-                statusAlert.className = "alert alert-danger text-center fw-bold mb-4 shadow-sm";
-                statusBadge.innerText = "تم رفض الاستمارة من قبل الدكتور المستشار ❌ (يرجى تصحيح البيانات والتعديل)";
-            } else {
-                statusAlert.className = "alert alert-success text-center fw-bold mb-4 shadow-sm";
-                statusBadge.innerText = "الاستمارة معتمدة ✅";
-            }
-
-            document.getElementById('btnSaveForm').innerHTML = '<i class="fa-solid fa-pen-to-square me-2"></i>تعديل وتحديث الاستمارة الحالية';
-        }
-
-        function prepareNewForm() {
-            activeDocId = null;
-            renderFormsTabs();
-
-            document.getElementById('researchForm').reset();
-            document.getElementById('statusAlert').classList.add('d-none');
-            togglePublishType();
-            updateDegreeLabels();
-
-            document.getElementById('btnSaveForm').innerHTML = '<i class="fa-solid fa-plus me-2"></i>حفظ كـ استمارة جديدة';
-            Swal.fire({
-                icon: 'info',
-                title: 'استمارة جديدة 📝',
-                text: 'يمكنك الآن كتابة بيانات البحث الجديد والحفظ.',
-                timer: 1500,
-                showConfirmButton: false
-            });
-        }
-
-        function handleLogin() {
-            const email = document.getElementById('email').value.trim();
-            const pass = document.getElementById('password').value;
-            if(!email || !pass) return Swal.fire('تنبيه', 'يرجى إدخال البريد الإلكتروني وكلمة السر!', 'warning');
-
-            Swal.fire({ title: 'جاري التحقق...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-
-            auth.signInWithEmailAndPassword(email, pass)
-                .then(() => {
-                    Swal.fire({ 
-                        icon: 'success', 
-                        title: 'مرحباً بك!', 
-                        text: 'تم تسجيل الدخول بنجاح', 
-                        timer: 1200, 
-                        showConfirmButton: false 
-                    });
-                })
-                .catch(err => Swal.fire('خطأ في الدخول', err.message, 'error'));
-        }
-
-        function handleForgotPassword() {
-            const currentEmail = document.getElementById('email').value.trim();
-
-            Swal.fire({
-                title: 'إعادة تعيين كلمة السر 🔑',
-                text: 'أدخل بريدك الإلكتروني الجامعي لإرسال رابط التغيير:',
-                input: 'email',
-                inputValue: currentEmail,
-                inputPlaceholder: 'name@domain.com',
-                showCancelButton: true,
-                confirmButtonText: 'إرسال الرابط 📩',
-                cancelButtonText: 'إلغاء',
-                inputValidator: (value) => {
-                    if (!value) return 'يرجى كتابة البريد الإلكتروني أولاً!';
+                document.getElementById('papersListContainer').innerHTML = '';
+                if (data.papers && data.papers.length > 0) {
+                    data.papers.forEach(p => addPaperUI(p));
+                } else {
+                    addPaperUI();
                 }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    const targetEmail = result.value;
-                    Swal.fire({ title: 'جاري إرسال الإيميل...', didOpen: () => Swal.showLoading() });
 
-                    auth.sendPasswordResetEmail(targetEmail)
-                        .then(() => {
-                            Swal.fire(
-                                'تم الإرسال بنجاح 📩',
-                                `تم إرسال رابط إعادة تعيين كلمة السر إلى (${targetEmail}). يرجى مراجعة البريد (وفولدر Spam)!`,
-                                'success'
-                            );
-                        })
-                        .catch(err => Swal.fire('حدث خطأ', err.message, 'error'));
+                const statusAlert = document.getElementById('statusAlert');
+                const statusBadge = document.getElementById('statusBadge');
+                statusAlert.classList.remove('d-none');
+                if(data.status === 'مرفوض ❌') {
+                    statusAlert.className = "alert alert-danger text-center fw-bold mb-4 shadow-sm";
+                    statusBadge.innerText = "تم رفض الاستمارة ❌ (يرجى التعديل ثم الحفظ)";
+                } else {
+                    statusAlert.className = "alert alert-success text-center fw-bold mb-4 shadow-sm";
+                    statusBadge.innerText = "الاستمارة معتمدة ✅";
                 }
-            });
-        }
 
-        function handleRegister() {
-            const fullname = document.getElementById('regFullname').value.trim();
-            const assistantId = document.getElementById('regAssistantId').value.trim();
-            const email = document.getElementById('email').value.trim();
-            const pass = document.getElementById('password').value;
-
-            if(!fullname || !assistantId) return Swal.fire('تنبيه', 'يرجى إدخال الاسم الرباعي والـ ID أولاً قبل إنشاء الحساب!', 'warning');
-            if(!email || !pass) return Swal.fire('تنبيه', 'يرجى إدخال البريد الإلكتروني وكلمة السر!', 'warning');
-
-            Swal.fire({ title: 'جاري إنشاء الحساب...', didOpen: () => Swal.showLoading() });
-
-            auth.createUserWithEmailAndPassword(email, pass)
-                .then(userCredential => {
-                    return userCredential.user.updateProfile({
-                        displayName: `${fullname} | ID: ${assistantId}`
-                    });
-                })
-                .then(() => {
-                    Swal.fire('تم بنجاح 🎉', 'تم إنشاء الحساب وتوثيق الاسم والـ ID بنجاح!', 'success');
-                })
-                .catch(err => Swal.fire('خطأ في إنشاء الحساب', err.message, 'error'));
-        }
-
-        function handleLogout() {
-            auth.signOut();
-        }
-
-        function togglePublishType() {
-            const publishType = document.getElementById('publishType').value;
-            const impactFactor = document.getElementById('impactFactor');
-            const quartile = document.getElementById('quartile');
-
-            if (publishType === 'دولي') {
-                impactFactor.disabled = false;
-                quartile.disabled = false;
             } else {
-                impactFactor.disabled = true;
-                quartile.disabled = true;
-                impactFactor.value = "";
-                quartile.value = "";
+                document.getElementById('papersListContainer').innerHTML = '';
+                addPaperUI();
             }
+        }).catch(err => {
+            console.error(err);
+            document.getElementById('papersListContainer').innerHTML = '';
+            addPaperUI();
+        });
+    }
+
+    let paperCounter = 0;
+    function addPaperUI(data = {}) {
+        paperCounter++;
+        const container = document.getElementById('papersListContainer');
+        const paperId = `paper_${paperCounter}`;
+
+        const html = `
+            <div class="paper-item mb-3 p-3 border rounded bg-light" id="${paperId}">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge bg-primary fs-6">ورقة بحثية #${paperCounter}</span>
+                    <button type="button" onclick="removePaper('${paperId}')" class="btn btn-sm btn-outline-danger border-0"><i class="fa-solid fa-trash"></i> حذف البحث</button>
+                </div>
+                <div class="row g-3 mb-2">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">اسم المقالة</label>
+                        <input type="text" class="form-control paper-name" value="${data.articleName || ''}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">اسم المجلة</label>
+                        <input type="text" class="form-control paper-journal" value="${data.journalName || ''}">
+                    </div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold">نوع النشر</label>
+                        <select class="form-select paper-type" onchange="togglePaperFields('${paperId}')">
+                            <option value="محلي" ${data.publishType === 'محلي' ? 'selected' : ''}>محلي</option>
+                            <option value="دولي" ${data.publishType === 'دولي' ? 'selected' : ''}>دولي</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold">Impact Factor</label>
+                        <input type="text" class="form-control paper-if" value="${data.impactFactor || ''}" ${data.publishType === 'دولي' ? '' : 'disabled'}>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold">Quartile</label>
+                        <select class="form-select paper-q" ${data.publishType === 'دولي' ? '' : 'disabled'}>
+                            <option value="">-- اختر --</option>
+                            <option value="Q1" ${data.quartile === 'Q1' ? 'selected' : ''}>Q1</option>
+                            <option value="Q2" ${data.quartile === 'Q2' ? 'selected' : ''}>Q2</option>
+                            <option value="Q3" ${data.quartile === 'Q3' ? 'selected' : ''}>Q3</option>
+                            <option value="Q4" ${data.quartile === 'Q4' ? 'selected' : ''}>Q4</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        `;
+        container.insertAdjacentHTML('beforeend', html);
+    }
+
+    function removePaper(paperId) {
+        const item = document.getElementById(paperId);
+        if(item) item.remove();
+    }
+
+    function togglePaperFields(paperId) {
+        const card = document.getElementById(paperId);
+        if(!card) return;
+        const type = card.querySelector('.paper-type').value;
+        const ifInput = card.querySelector('.paper-if');
+        const qInput = card.querySelector('.paper-q');
+
+        if (type === 'دولي') {
+            ifInput.disabled = false;
+            qInput.disabled = false;
+        } else {
+            ifInput.disabled = true;
+            qInput.disabled = true;
+            ifInput.value = '';
+            qInput.value = '';
         }
+    }
 
-        function updateDegreeLabels() {
-            const isPhd = document.getElementById('phd').checked;
-            const degreeWord = isPhd ? "الدكتوراه" : "الماجستير";
+    function updateDegreeLabels() {
+        const isPhd = document.getElementById('phd').checked;
+        const degreeWord = isPhd ? "الدكتوراه" : "الماجستير";
 
-            document.getElementById('lblStartDate').innerText = `تاريخ بدء ${degreeWord}`;
-            document.getElementById('lblEndDate').innerText = `تاريخ انتهاء ${degreeWord}`;
-            document.getElementById('lblFinancialAmount').innerText = `ما تم صرفه لـ${degreeWord} (جنيه)`;
-            document.getElementById('lblFinancialDate').innerText = `تاريخ صرف مساهمة ${degreeWord}`;
-        }
+        document.getElementById('lblStartDate').innerText = `1. تاريخ بدء ${degreeWord}`;
+        document.getElementById('lblEndDate').innerText = `3. تاريخ انتهاء ${degreeWord} المتوقع`;
+        document.getElementById('lblFinancialAmount').innerText = `ما تم صرفه لـ${degreeWord} (جنيه)`;
+        document.getElementById('lblFinancialDate').innerText = `تاريخ صرف مساهمة ${degreeWord}`;
+    }
 
-        function downloadPDF() {
-            const element = document.getElementById('researchForm');
-            const fullname = document.getElementById('dispName').innerText || 'المعيد';
+    // 📍 دالة الحفظ الآمنة والمحصنة من التعليق 📍
+    function saveFormToFirebase() {
+        const user = auth.currentUser;
+        if(!user) return Swal.fire('خطأ', 'يرجى تسجيل الدخول أولاً', 'error');
 
-            const options = {
-                margin:       10,
-                filename:     `استمارة_بحث_${fullname}.pdf`,
-                image:        { type: 'jpeg', quality: 0.98 },
-                html2canvas:  { scale: 2, useCORS: true },
-                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
-            };
+        Swal.fire({ title: 'جاري الحفظ...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
 
-            Swal.fire({ title: 'جاري تجهيز الـ PDF...', didOpen: () => Swal.showLoading() });
+        try {
+            const paperItems = document.querySelectorAll('.paper-item');
+            let papersList = [];
+            paperItems.forEach(item => {
+                papersList.push({
+                    articleName: item.querySelector('.paper-name') ? item.querySelector('.paper-name').value : '',
+                    journalName: item.querySelector('.paper-journal') ? item.querySelector('.paper-journal').value : '',
+                    publishType: item.querySelector('.paper-type') ? item.querySelector('.paper-type').value : 'محلي',
+                    impactFactor: item.querySelector('.paper-if') ? item.querySelector('.paper-if').value : '',
+                    quartile: item.querySelector('.paper-q') ? item.querySelector('.paper-q').value : ''
+                });
+            });
 
-            html2pdf().set(options).from(element).save().then(() => {
-                Swal.fire('تم التحميل! 📄', 'تم تنزيل نسخة الـ PDF بنجاح', 'success');
-            }).catch(err => Swal.fire('خطأ', 'حدث خطأ أثناء تنزيل الـ PDF', 'error'));
-        }
+            const fullnameArr = (user.displayName || "").split(" | ID: ");
 
-        document.getElementById('researchForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-
-            const today = new Date().toISOString().split('T')[0];
-            const hireDate = document.getElementById('hireDate').value;
-            const registrationDate = document.getElementById('registrationDate').value;
-            const startDate = document.getElementById('startDate').value;
-            const endDate = document.getElementById('endDate').value;
-            const publishDate = document.getElementById('publishDate').value;
-
-            if (hireDate > today || (registrationDate && registrationDate > today) || (publishDate && publishDate > today)) {
-                return Swal.fire('خطأ في التواريخ', 'عذراً، لا يمكن اختيار تاريخ في المستقبل!', 'error');
-            }
-
-            if (startDate && endDate && endDate <= startDate) {
-                return Swal.fire('خطأ في التواريخ', 'تاريخ انتهاء البحث يجب أن يكون بعد تاريخ البدء!', 'error');
-            }
-
-            const currentUser = auth.currentUser;
-
-            const fullResearchData = {
-                userId: currentUser.uid,
-                userEmail: currentUser ? currentUser.email : "",
-                fullname: document.getElementById('fullname').value,
-                assistantId: document.getElementById('assistantId').value,
+            const fullData = {
+                userId: user.uid,
+                userEmail: user.email,
+                fullname: fullnameArr[0] || "محمد وليد",
+                assistantId: fullnameArr[1] || "4221",
                 jobTitle: document.getElementById('jobTitle').value,
                 academicYear: document.getElementById('academicYear').value,
-                status: "معتمد ✅",
-                hireDate: hireDate,
+                hireDate: document.getElementById('hireDate').value,
                 isPostGrad: document.getElementById('isPostGrad').checked,
                 degree: document.querySelector('input[name="degree"]:checked').value,
                 
                 researchTopic: document.getElementById('researchTopic').value,
                 researchTitle: document.getElementById('researchTitle').value,
-                registrationDate: registrationDate,
-                startDate: startDate,
-                endDate: endDate,
+                startDate: document.getElementById('startDate').value,
+                registrationDate: document.getElementById('registrationDate').value,
+                endDate: document.getElementById('endDate').value,
 
                 financialAmount: document.getElementById('financialAmount').value,
                 financialDate: document.getElementById('financialDate').value,
 
-                articleName: document.getElementById('articleName').value,
-                journalName: document.getElementById('journalName').value,
-                issueNumber: document.getElementById('issueNumber').value,
-                publishDate: publishDate,
-                issn: document.getElementById('issn').value,
-                publishType: document.getElementById('publishType').value,
-                impactFactor: document.getElementById('impactFactor').value,
-                quartile: document.getElementById('quartile').value,
+                papers: papersList,
                 
+                articleName: papersList[0] ? papersList[0].articleName : "",
+                journalName: papersList[0] ? papersList[0].journalName : "",
+                publishType: papersList[0] ? papersList[0].publishType : "محلي",
+                impactFactor: papersList[0] ? papersList[0].impactFactor : "",
+                quartile: papersList[0] ? papersList[0].quartile : "",
+
+                status: "معتمد ✅",
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
             };
 
-            Swal.fire({ title: 'جاري الحفظ والتحديث...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-
-            if (activeDocId) {
-                db.collection("researches").doc(activeDocId).set(fullResearchData, { merge: true })
-                .then(() => Swal.fire('تم بنجاح! 🎉', 'تم تحديث بيانات الاستمارة بنجاح أونلاين', 'success'))
-                .catch(err => Swal.fire('حدث خطأ', err.message, 'error'));
+            if (currentDocId) {
+                db.collection("researches").doc(currentDocId).set(fullData, { merge: true })
+                .then(() => Swal.fire('تم بنجاح 🎉', 'تم حفظ وتحديث كافة البيانات والأبحاث أونلاين!', 'success'))
+                .catch(err => Swal.fire('خطأ في الحفظ', err.message, 'error'));
             } else {
-                db.collection("researches").add(fullResearchData)
-                .then((docRef) => {
-                    activeDocId = docRef.id;
-                    Swal.fire('تم بنجاح! 🎉', 'تم إضافة الاستمارة الجديدة بنجاح', 'success');
+                db.collection("researches").add(fullData)
+                .then(docRef => {
+                    currentDocId = docRef.id;
+                    Swal.fire('تم بنجاح 🎉', 'تم حفظ الاستمارة بنجاح!', 'success');
                 })
-                .catch(err => Swal.fire('حدث خطأ', err.message, 'error'));
+                .catch(err => Swal.fire('خطأ في الحفظ', err.message, 'error'));
             }
-        });
-    </script>
+        } catch(e) {
+            console.error(e);
+            Swal.fire('خطأ في النظام', e.message, 'error');
+        }
+    }
+
+    // 📍 دالة الـ PDF المباشرة والسلسة 📍
+   function downloadPDFSafe() {
+    Swal.fire({
+        title: 'جاري تجهيز الاستمارة للطباعة...',
+        text: 'اختر (حفظ كـ PDF / Save as PDF) من نافذة الطباعة',
+        icon: 'info',
+        timer: 1500,
+        showConfirmButton: false
+    }).then(() => {
+        window.print();
+    });
+}
+
+    function switchAuthMode(mode) {
+        const regFields = document.getElementById('registerFields');
+        const submitBtn = document.getElementById('submitAuthBtn');
+        if(mode === 'register') {
+            regFields.style.display = 'block';
+            submitBtn.innerText = 'إنشاء حساب جديد 👤';
+            submitBtn.onclick = handleRegister;
+        } else {
+            regFields.style.display = 'none';
+            submitBtn.innerText = 'تسجيل الدخول 🔑';
+            submitBtn.onclick = handleLogin;
+        }
+    }
+
+    function handleLogin() {
+        const email = document.getElementById('email').value.trim();
+        const pass = document.getElementById('password').value;
+        auth.signInWithEmailAndPassword(email, pass).catch(e => Swal.fire('خطأ', e.message, 'error'));
+    }
+
+    function handleRegister() {
+        const name = document.getElementById('regFullname').value.trim();
+        const id = document.getElementById('regAssistantId').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const pass = document.getElementById('password').value;
+
+        auth.createUserWithEmailAndPassword(email, pass).then(res => {
+            res.user.updateProfile({ displayName: `${name} | ID: ${id}` });
+        }).catch(e => Swal.fire('خطأ', e.message, 'error'));
+    }
+
+    function handleLogout() { auth.signOut(); }
+</script>
 </body>
 </html>
